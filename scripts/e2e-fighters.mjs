@@ -36,6 +36,7 @@ try {
   await p.getByLabel('Street name').fill(N('Vex'))
   await p.getByLabel('Email').fill(`vex${RUN}-${Date.now()}@test.local`)
   await p.getByLabel('Password').fill('secret123')
+  await p.getByLabel("I'm 18 or older").check()
   await p.getByRole('button', { name: 'Enter the City' }).click()
   await p.locator('.topbar').waitFor()
 

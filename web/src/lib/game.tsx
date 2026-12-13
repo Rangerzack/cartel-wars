@@ -8,6 +8,7 @@ import { initStore, logOutStore } from './store'
 import { setClock } from './clock'
 import type { Catalog, Me } from './types'
 import { haptic } from './haptics'
+import { scheduleAlerts, startPush, stopAlerts } from './alerts'
 
 export interface Toast { id: number; kind: 'ok' | 'bad' | 'info'; text: string }
 
@@ -121,7 +122,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const uid = session?.user.id
   useEffect(() => {
     if (isNative) (uid ? initStore(uid) : logOutStore()).catch(() => {})
+    // push alerts follow the player too: this phone registers under whoever is signed in (lib/alerts.ts)
+    if (isNative && uid) startPush(uid).catch(() => {})
   }, [uid])
+
+  // Local alerts (stamina full, a grow house full, hustlers back, out of jail or the hospital) are re-planned from
+  // every fresh `me`, so a refill or a collect moves or drops them. iOS app only; a no-op on the web.
+  useEffect(() => {
+    if (isNative && me && catalog) scheduleAlerts(me, meAt, catalog.config).catch(() => {})
+  }, [me, meAt, catalog])
 
   const toast = useCallback((raw: string, kind: Toast['kind'] = 'info') => {
     // pages that toast an error's message themselves get the same plain line for a dropped connection
@@ -248,7 +257,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh, toast, markNet])
 
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); setMe(null) }, [])
+  // the phone forgets this player's alerts first, while the session can still tell the server to stop pushing here
+  const signOut = useCallback(async () => { await stopAlerts(); await supabase.auth.signOut(); setMe(null) }, [])
   const endRecovery = useCallback(() => setRecovery(false), [])
 
   // the context's refresh takes no argument: the second chance is start-up's alone (a `.then(refresh)` would pass one)

@@ -1,5 +1,8 @@
 import { lazy, useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { OPEN_EVENT } from './lib/alerts'
+import { VersionGate } from './components/VersionGate'
+import { AgeGate } from './components/AgeGate'
 import { GameProvider, useGame } from './lib/game'
 import Layout from './components/Layout'
 import Auth from './pages/Auth'
@@ -69,6 +72,13 @@ function Gate() {
   const { session, authReady, me, recovery } = useGame()
   const inCity = !!me
   useEffect(() => { if (inCity) prefetch() }, [inCity])
+  // a tapped alert (lib/alerts.ts) opens the page it's about
+  const nav = useNavigate()
+  useEffect(() => {
+    const go = (e: Event) => { const url = (e as CustomEvent<string>).detail; if (url) nav(url) }
+    window.addEventListener(OPEN_EVENT, go)
+    return () => window.removeEventListener(OPEN_EVENT, go)
+  }, [nav])
   // the same quiet spinner from launch to the city: no bare "Loading…" line first (Phase 5)
   if (!authReady) return <div className="app"><div className="empty"><span className="spin" role="status" aria-label="Loading" /></div></div>
   if (recovery && session) return <SetNewPassword />
@@ -112,10 +122,14 @@ function Gate() {
 
 export default function App() {
   return (
-    <GameProvider>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-        <Gate />
-      </BrowserRouter>
-    </GameProvider>
+    <VersionGate>
+      <AgeGate>
+        <GameProvider>
+          <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Gate />
+          </BrowserRouter>
+        </GameProvider>
+      </AgeGate>
+    </VersionGate>
   )
 }

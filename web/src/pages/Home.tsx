@@ -15,6 +15,7 @@ import { DailyDrop } from '../components/DailyDrop'
 import { NextUp } from '../components/NextUp'
 import { Marcus } from '../components/Marcus'
 import { gateOf, isLocked, LOCK_LINE } from '../lib/gate'
+import { AlertsOffer } from '../components/Alerts'
 
 type Tile = { to: string; ic: ReactNode; l: string; cls?: string; badge?: { n: number; tone: 'red' | 'gold'; label: string } }
 const T = 26   // a quick tile's icon size
@@ -60,6 +61,8 @@ export default function Home() {
       {/* what needs you now (jail, the hospital, crates, trips back, full houses), then a new player's next step: both
           above the stats, so the first thing to do is the first thing on screen (Phase 3) */}
       <NextUp />
+      {/* iPhone app: ask about alerts once, after a few actions, when stamina and grow houses mean something */}
+      <AlertsOffer ready={me.actions_done >= 3} />
       {/* Season 1: Marcus and the mission you're on replace the checklist; the checklist stays for a world between seasons */}
       {me.season ? <Marcus /> : <GettingStarted me={me} />}
       {/* back after a while: the latest three things that happened to you come before the stats (Phase 5) */}

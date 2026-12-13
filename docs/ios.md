@@ -3,8 +3,12 @@
 The App Store build is the web app inside a native shell ([Capacitor 8](https://capacitorjs.com)).
 `web/ios/` is a normal Xcode project. Its `App/App/public/` folder holds a copy of `web/dist`,
 built with `BASE_PATH=/` and copied in by `npx cap sync ios`. That folder is not committed; every build
-regenerates it. Native plugins: App, Browser, Haptics, Keyboard, Splash Screen, Status Bar and RevenueCat
-Purchases (in-app purchases, see `docs/ops.md`), pulled in with Swift Package Manager (no CocoaPods).
+regenerates it. Native plugins: App, Browser, Haptics, Keyboard, Local Notifications, Push Notifications, Splash Screen, Status Bar and
+RevenueCat Purchases (in-app purchases, see `docs/ops.md`), pulled in with Swift Package Manager (no CocoaPods). The app's
+own plugin, `AgeRange` (Apple's Declared Age Range API, for the 18+ gate), lives in `App/AppDelegate.swift` and is
+registered by `AppViewController`, which `Main.storyboard` uses in place of `CAPBridgeViewController`. Entitlements:
+`App/App.entitlements` (Debug, development push) and `App/AppRelease.entitlements` (Release, production push); both ask
+for push and Declared Age Range, so the App ID needs both capabilities.
 
 ## How a build gets to TestFlight
 

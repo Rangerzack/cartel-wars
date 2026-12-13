@@ -13,7 +13,7 @@ import { useParam } from '../lib/useParam'
 import { useNow } from '../lib/useNow'
 import { Glyph } from '../components/Icon'
 
-type Tab = 'reports' | 'log' | 'words' | 'seasons'
+type Tab = 'reports' | 'log' | 'words' | 'seasons' | 'switches'
 
 const kindLabel: Record<ReportKind, string> = { profile: 'Profile', message: 'Message', forum_thread: 'Thread', forum_post: 'Reply' }
 const reasonLabel: Record<string, string> = {
@@ -44,16 +44,17 @@ const when = (at: string) => new Date(at).toLocaleString()
 /** Admin tools: reported profiles, the moderation log and the word filter. */
 export default function Admin() {
   const me = useMe()
-  const [tab, setTab] = useParam<Tab>('tab', ['reports', 'log', 'words', 'seasons'], 'reports')
+  const [tab, setTab] = useParam<Tab>('tab', ['reports', 'log', 'words', 'seasons', 'switches'], 'reports')
   if (!me.is_admin) return <div className="page"><BackBar fallback="/" /><Empty>Admins only.</Empty></div>
   return (
     <div className="page">
       <BackBar fallback="/" />
-      <Seg value={tab} onChange={setTab} options={[{ v: 'reports', l: `Reports${me.reports_open ? ` (${me.reports_open})` : ''}` }, { v: 'log', l: 'Log' }, { v: 'words', l: 'Word Filter' }, { v: 'seasons', l: 'Seasons' }]} />
+      <Seg value={tab} onChange={setTab} options={[{ v: 'reports', l: `Reports${me.reports_open ? ` (${me.reports_open})` : ''}` }, { v: 'log', l: 'Log' }, { v: 'words', l: 'Word Filter' }, { v: 'seasons', l: 'Seasons' }, { v: 'switches', l: 'Switches' }]} />
       {tab === 'reports' && <Reports />}
       {tab === 'log' && <Log />}
       {tab === 'words' && <Words />}
       {tab === 'seasons' && <Seasons />}
+      {tab === 'switches' && <Switches />}
     </div>
   )
 }
@@ -313,5 +314,34 @@ function Seasons() {
       </Card>
       <div className="small muted">A rollover resets each player's hood, missions and hood perks. It never touches cash, bank, diamonds, gear, slots, crews, reputation, grow houses or territory. The old season's rows stay as history.</div>
     </>
+  )
+}
+
+/** Emergency switches (20261213000030_app_store_prep): pause transfers, the market or the casino for everyone, for
+ *  example while an exploit is fixed. Paused, new ones are refused with a "paused for maintenance" line; hands and
+ *  rolls already under way can still finish. Also shows each part's per-player limit per minute. */
+function Switches() {
+  const { run, ask } = useGame()
+  const { data: list, error, reload } = useLoad(() => api.adminSwitches())
+  if (!list) return <Loading error={error} onRetry={reload} />
+  return (
+    <Card title="Switches">
+      <div className="bd stack">
+        <div className="small muted">Pause one part of the economy for every player. Use it when something is being exploited, then turn it back on once it's fixed.</div>
+        {list.map(sw => (
+          <div key={sw.feature} className="row">
+            <div className="grow">
+              <div className="t">{sw.label}</div>
+              <div className="small muted">{sw.paused ? 'Paused for everyone' : 'Running'} · limit {num(sw.per_minute)} a minute per player</div>
+            </div>
+            <Btn className={sw.paused ? 'gold sm' : 'red sm'} onClick={async () => {
+              if (!sw.paused && !(await ask(`Pause ${sw.label.toLowerCase()} for every player?`, { title: 'Pause', yes: 'Pause', tone: 'red' }))) return
+              await run(() => api.adminSetSwitch(sw.feature, !sw.paused), { ok: () => (sw.paused ? 'Back on' : 'Paused') })
+              reload()
+            }}>{sw.paused ? 'Turn On' : 'Pause'}</Btn>
+          </div>
+        ))}
+      </div>
+    </Card>
   )
 }

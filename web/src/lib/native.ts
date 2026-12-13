@@ -1,4 +1,5 @@
 import { isNative, RESUME_EVENT } from './platform'
+import { listenForTaps } from './alerts'
 
 /** iOS app setup, called once from main.tsx after the first paint. The plugins are dynamic imports so the web build never loads them. */
 export async function startNative() {
@@ -14,4 +15,6 @@ export async function startNative() {
   // The keyboard shrinks the web view (resize: native), which would lift the tab bar on top of it; .kb hides it while typing.
   await Keyboard.addListener('keyboardWillShow', () => document.documentElement.classList.add('kb'))
   await Keyboard.addListener('keyboardWillHide', () => document.documentElement.classList.remove('kb'))
+  // a tapped alert opens the page it's about (App routes OPEN_EVENT)
+  await listenForTaps()
 }

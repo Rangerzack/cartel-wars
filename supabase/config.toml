@@ -392,6 +392,10 @@ verify_jwt = false
 [functions.iap-webhook]
 verify_jwt = false
 
+# The push alert trigger calls this with a shared secret (x-push-secret), not a user JWT. See docs/ops.md.
+[functions.push-send]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

@@ -23,6 +23,7 @@ export default function Auth() {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [showPw, setShowPw] = useState(false)
+  const [adult, setAdult] = useState(false)
   // the last error stays on the form above the button (the toast still pops, then goes) — P2-8
   const [why, setWhy] = useState<string | null>(null)
   const switchTo = (m: typeof mode) => { setMode(m); setWhy(null); if (m === 'reset') setSent(false) }
@@ -38,6 +39,7 @@ export default function Auth() {
         setSent(true)
       } else if (mode === 'up') {
         if (name.trim().length < 3) throw new Error('Pick a name of at least 3 characters')
+        if (!adult) throw new Error('Thug Empire is for players 18 and over')
         // ask before creating the account, so a taken or blocked name doesn't turn into a placeholder
         const chk = await api.checkName(name.trim()).catch(() => null)
         if (chk && !chk.ok) throw new Error(chk.why ?? 'Pick another name')
@@ -104,6 +106,8 @@ export default function Auth() {
                 <button type="button" className="pw-toggle" aria-pressed={showPw} aria-controls="pw" onClick={() => setShowPw(v => !v)}>Show</button>
               </div>
             )}
+            {/* 18+ (Terms; App Store rating 18+): new players confirm it. The iPhone app also asks iOS first (components/AgeGate) */}
+            {mode === 'up' && <label className="toggle"><input type="checkbox" checked={adult} onChange={e => setAdult(e.target.checked)} />I'm 18 or older</label>}
             {why && <div className="why">{why}</div>}
             <button className="btn gold block" disabled={busy || (mode === 'reset' && sent)} type="submit">{busy ? <span className="spin" role="img" aria-label="Working" /> : mode === 'up' ? 'Enter the City' : mode === 'reset' ? (sent ? 'Link Sent' : 'Send Reset Link') : 'Sign In'}</button>
           </form>

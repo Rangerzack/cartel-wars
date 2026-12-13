@@ -5,7 +5,7 @@ import type {
   BannedWord, BlockedPlayer, ContentReason, ModAction, ModLogEntry, ModQueueItem, ReportReason, WordMatch,
   ForumCategories, ForumCategory, ForumList, ForumThread,
   BlackjackState, CasinoHistory, CrapsBetKind, CrapsRoll, CrapsState, PokerState, PokerTableInfo, RouletteBet, RouletteResult, SlotsResult,
-  HomeHood, HoodFight, MissionsState, MissionClaim, SeasonRow, SeasonBoard,
+  HomeHood, HoodFight, MissionsState, MissionClaim, SeasonRow, SeasonBoard, ClientGate, FeatureSwitch,
 } from './types'
 
 export class GameError extends Error {}
@@ -188,4 +188,11 @@ export const api = {
   forumEdit: (kind: 'thread' | 'post', id: number, body: string, title?: string) => rpc<{ ok: boolean }>('forum_edit', { kind, id, body, title: title ?? null }),
   forumDelete: (kind: 'thread' | 'post', id: number) => rpc<{ ok: boolean }>('forum_delete', { kind, id }),
   forumModerate: (tid: number, action: 'pin' | 'unpin' | 'lock' | 'unlock' | 'move', cat?: ForumCategory) => rpc<{ ok: boolean }>('forum_moderate', { tid, action, cat: cat ?? null }),
+
+  // iPhone app: push alerts, the version gate, admin switches (20261213000030_app_store_prep)
+  registerPush: (tok: string, env: 'production' | 'sandbox', prefs: Record<string, boolean>) => rpc<{ ok: true }>('register_push', { tok, env, prefs }),
+  unregisterPush: (tok: string) => rpc<{ ok: true }>('unregister_push', { tok }),
+  clientGate: () => rpc<ClientGate>('client_gate'),
+  adminSwitches: () => rpc<FeatureSwitch[]>('admin_switches'),
+  adminSetSwitch: (feature: string, paused: boolean) => rpc<FeatureSwitch[]>('admin_set_switch', { feature, paused }),
 }

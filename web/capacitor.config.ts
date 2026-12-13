@@ -17,6 +17,8 @@ const config: CapacitorConfig = {
     SplashScreen: { launchAutoHide: true, backgroundColor: '#0a1214', showSpinner: false },
     StatusBar: { style: 'DARK', overlaysWebView: true },
     Keyboard: { resize: 'native', resizeOnFullScreen: true },
+    // Alerts (lib/alerts.ts): a push that arrives while the game is open still shows as a banner
+    PushNotifications: { presentationOptions: ['badge', 'sound', 'banner', 'list'] },
   },
 }
 

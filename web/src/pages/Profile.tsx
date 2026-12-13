@@ -11,6 +11,7 @@ import { PlayerLink } from '../components/Linked'
 import { HelpPolicies } from '../components/HelpPolicies'
 import { useLoad } from '../lib/useLoad'
 import { Icon } from '../components/Icon'
+import { AlertsCard } from '../components/Alerts'
 
 export default function Profile() {
   const me = useMe()
@@ -65,10 +66,10 @@ export default function Profile() {
           <RowLink to="/admin"><div className="grow t">Reports, moderation log and word filter</div>{(me.reports_open ?? 0) > 0 && <span className="pill red">{me.reports_open} open</span>}<span className="chev">›</span></RowLink>
         </Card>
       )}
+      <AlertsCard />
       <BlockedPlayers />
       <AccountCard onSignedOut={() => nav('/')} />
       <HelpPolicies />
-      <p className="muted small center">Thug Empire is an independent fan project and is not affiliated with the creators of the original 2009 game, Cartel Wars.</p>
     </div>
   )
 }

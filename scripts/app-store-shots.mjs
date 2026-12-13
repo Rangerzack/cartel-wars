@@ -49,7 +49,7 @@ begin
     actions_done = 4210, fights_won = 612, fights_lost = 148, imports = 18400, market_volume = 6250000,
     storage_cap = 1500, inventory_slots = 8, in_hospital = false, jail_until = null, muted_until = null, rename_pending = false,
     last_tick = now(), stamina_tick = now(), health_tick = now(), last_seen = now(), daily_day = (now() at time zone 'utc')::date,
-    drop_since = now() - interval '12 days', drop_until = null, drop_day = (now() at time zone 'utc')::date, drop_crates = 2,
+    drop_since = null, drop_until = null, drop_crates = 0,   -- the Daily Drop is paused in 1.0: no crates on screen
     boost_side = null, boost_until = null, created_at = now() - interval '58 days'
    where id = hero;
   -- three-digit storage: Profile's Storage stat clips at 430 px wide once both numbers are in the thousands

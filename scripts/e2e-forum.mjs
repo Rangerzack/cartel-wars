@@ -28,6 +28,7 @@ async function newPlayer(name, email) {
   await page.getByLabel('Street name').fill(name)
   await page.getByLabel('Email').fill(email ?? `${name.toLowerCase()}-${Date.now()}@test.local`)
   await page.getByLabel('Password').fill('secret123')
+  await page.getByLabel("I'm 18 or older").check()
   await page.getByRole('button', { name: 'Enter the City' }).click()
   await page.getByText(name, { exact: false }).first().waitFor()
   return page

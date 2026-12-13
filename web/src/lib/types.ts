@@ -518,3 +518,8 @@ export interface ForumThread {
   thread: ForumThreadSummary & { body: string; edited_at: string | null; mine: boolean }
   is_admin: boolean; can_reply: boolean; page: number; pages: number; posts: ForumPost[]
 }
+
+/** What the iPhone app checks on launch: the oldest version still allowed in, and where the App Store listing is. */
+export interface ClientGate { min_ios_version: string; ios_store_url: string }
+/** An admin switch that pauses one part of the economy for everyone (20261213000030_app_store_prep). */
+export interface FeatureSwitch { feature: string; label: string; paused: boolean; per_minute: number }

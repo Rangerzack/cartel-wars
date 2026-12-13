@@ -327,3 +327,74 @@ unopened crates stay), add to the same migration:
 ```sql
 update profiles set drop_since = null where drop_since is not null and drop_until is null;
 ```
+
+# Push alerts
+
+The iPhone app plans its own local alerts (stamina full, a grow house full, hustlers back, out of jail or the hospital;
+`web/src/lib/alerts.ts`). Push alerts are for what other players do while you're away: an attack, crew news (turf
+hits, crew fights, applications), a marketplace sale, a direct message. Each player turns each kind on or off in
+Profile → Alerts.
+
+## How an alert reaches a phone
+
+1. The app registers the phone's APNs token with `register_push()` (table `push_devices`, with that phone's switches).
+2. A new row in `activity`, or a new DM in `messages`, fires a trigger that calls `_push()`
+   (`20261213000030_app_store_prep.sql`). It skips phones with that kind switched off, sends the same kind about the
+   same other player at most once every 10 minutes, and posts to the `push-send` edge function through pg_net.
+3. `push-send` signs a token with your APNs key and sends to Apple. Tokens Apple calls dead are deleted.
+
+Nothing goes out until `push_url` is set. A failed alert never fails the game action that caused it.
+
+## Setup (once)
+
+1. **APNs key**: developer.apple.com → Certificates, Identifiers & Profiles → **Keys → "+"**, name "Thug Empire Push",
+   tick **Apple Push Notifications service (APNs)**, Continue, Register, **Download** (offered once). Note the
+   **Key ID**, and your **Team ID** (Membership details).
+2. **Secrets** (Supabase Dashboard → Edge Functions → Secrets):
+
+   | Secret | What it is |
+   |---|---|
+   | `APNS_KEY_ID` | The key's Key ID |
+   | `APNS_TEAM_ID` | Your Team ID |
+   | `APNS_KEY_P8` | The whole text of `AuthKey_XXXX.p8` (or that text base64 on one line) |
+
+   The shared secret between the database and the function is `app_text.push_secret`. The function reads it itself, so
+   nobody copies it anywhere.
+3. **Deploy**: `npx supabase functions deploy push-send --no-verify-jwt`
+4. **Point the database at it** (SQL editor):
+
+   ```sql
+   update app_text set value = encode(gen_random_bytes(32), 'hex') where key = 'push_secret';
+   update app_text set value = 'https://bghoornhtsgzlebrbdoh.supabase.co/functions/v1/push-send' where key = 'push_url';
+   ```
+5. **Try it**: on a TestFlight build with alerts on, have someone attack you or DM you. Or, in the SQL editor:
+   `select _push('<your player id>', 'attacks', 'test:' || now(), 'Test alert', 'It works.', '/');`
+   Then check **Database → Extensions → pg_net**'s `net._http_response` for the function's answer
+   (`{"sent":1,...}`), or the function's logs.
+
+The App ID needs the **Push Notifications** capability before the first signing profile is made (`.github/workflows/ios.yml`,
+step 1). If the profile was made without it: in the certs repo delete the App Store profile, or run match with
+`force: true` once, so it's made again with push.
+
+# Switches, rate limits and the version gate
+
+**Switches** (Admin → Switches in the app): pause transfers, the market or the casino for every player while something
+is being fixed. New transfers, trades or bets are refused with "… paused for maintenance"; a blackjack hand, craps roll
+or poker hand already under way can still finish.
+
+**Rate limits**: each of those parts allows so many calls per player per minute (`feature_switches.per_minute`:
+transfers 20, market 60, casino 120), counted only for calls through the API. Change one in the SQL editor:
+`update feature_switches set per_minute = 30 where feature = 'transfers';`
+
+The guard is the first line of each guarded function (`perform _guard(...)`). **A migration that replaces one of those
+functions must keep that line.** `scripts/app-store-prep-test.sql` fails if it's missing.
+
+**Version gate**: when a release can't work with older iPhone app versions (for example, a database change they can't
+handle), set the oldest version allowed and the App Store link, and older apps show "Update required":
+
+```sql
+update app_text set value = '1.1.0' where key = 'min_ios_version';
+update app_text set value = 'https://apps.apple.com/app/id<your app id>' where key = 'ios_store_url';
+```
+
+Empty `min_ios_version` lets every version in. The web build always runs the latest code.

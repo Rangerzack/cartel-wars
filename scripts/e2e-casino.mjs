@@ -28,6 +28,7 @@ async function newPlayer(name) {
   await page.getByLabel('Street name').fill(name)
   await page.getByLabel('Email').fill(`${name.toLowerCase()}-${Date.now()}@test.local`)
   await page.getByLabel('Password').fill('secret123')
+  await page.getByLabel("I'm 18 or older").check()
   await page.getByRole('button', { name: 'Enter the City' }).click()
   await page.getByText(name, { exact: false }).first().waitFor()
   await db.query(`update profiles set cash = cash + 1000000 where name = $1`, [name])

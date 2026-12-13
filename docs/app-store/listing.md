@@ -1,6 +1,6 @@
 # App Store listing (#24), age rating and privacy (#25), review notes (#26)
 
-Everything App Store Connect asks for in text, ready to paste. The counts are characters, checked against Apple's limits. Screenshots are in `screenshots/` (6.9", required) and `screenshots-6.7/`, with a README.
+Everything App Store Connect asks for in text, ready to paste. The counts are characters, checked against Apple's limits. Screenshots are in `screenshots-captioned/` (6.9", with a headline on each: **upload these**, in file order), `screenshots/` (the same screens without headlines) and `screenshots-6.7/`, with a README. Remake them with `scripts/app-store-shots.mjs`, then `scripts/app-store-captions.mjs`.
 
 ## 1. Name (30 max)
 
@@ -30,7 +30,7 @@ This sits above the description and can be changed at any time without a review.
 
 1. **Grow it, move it, defend it. The rivals, crews and traders around you are real players, and the city keeps moving while you're away.** — 132/170
 2. **Start a crew, take a block and hold it. A held block falls only after 50 hits, so your crew has time to fight back.** — 115/170
-3. **The Daily Drop leaves a crate every day: cash, product, diamonds or a jackpot. Every prize and its odds are in the game.** — 120/170 (not in 1.0: the Daily Drop is paused until 1.1)
+3. *(Not for 1.0, the Daily Drop is paused.)* **The Daily Drop leaves a crate every day: cash, product, diamonds or a jackpot. Every prize and its odds are in the game.** — 120/170 (not in 1.0: the Daily Drop is paused until 1.1)
 
 ## 4. Description (4,000 max) — 3098/4000
 
@@ -99,7 +99,7 @@ The 2025 questionnaire, item by item. "Frequent" is Apple's "Frequent or Intense
 | Section | Question | Answer | Why |
 |---|---|---|---|
 | In-app controls | Parental controls | No | There are none. |
-| | Age assurance | No | No age check; the Terms say 18+. |
+| | Age assurance | Yes | The iPhone app asks iOS for the person's age range on first launch (Declared Age Range API) and stops anyone under 18; new players also confirm they're 18 or older at sign-up. |
 | Capabilities | Unrestricted web access | No | The only pages the app opens are our own Support, Privacy and Terms pages, in a Safari sheet. |
 | | User-generated content | Yes | Street names, avatars, bios, crew names and descriptions, chat, forum posts. |
 | | Messaging and chat | Yes | Live chat, crew and cartel chat, poker table chat and DMs with other players. |
@@ -142,15 +142,15 @@ The 2025 questionnaire, item by item. "Frequent" is Apple's "Frequent or Intense
 - RevenueCat processes the purchases. When the SDK goes in, check its App Store privacy guide: if it sends a device identifier, add Identifiers → Device ID (App Functionality, linked, not tracking).
 - **Export compliance:** the app only uses the encryption built into iOS, for HTTPS, so it's exempt. `ITSAppUsesNonExemptEncryption` is already `false` in `web/ios/App/App/Info.plist`, so App Store Connect won't ask on each build.
 
-## 9. Review notes (#26) (4,000 max) — 2895/4000
+## 9. Review notes (#26) (4,000 max) — 3778/4000
 
 Fill in the two blanks before submitting.
 
 ```text
-Thug Empire is a multiplayer crime strategy game. The world is live and shared: every player you see is a real person on the same server, apart from the 200 NPC "thugs" on Fight > Thugs. The city keeps running between sessions. The app needs a network connection.
+Thug Empire is a multiplayer crime strategy game for players 18 and over. The world is live and shared: every player you see is a real person on the same server, apart from the 200 NPC "thugs" on Fight > Thugs. The city keeps running between sessions. The app needs a network connection.
 
 DEMO ACCOUNT
-Email:
+Email: appreview@apheleia.me
 Password:
 The account already has cash, diamonds, gear, a crew and product in storage, so every screen has something on it. You can also make a new account on the sign-in screen (New Player).
 
@@ -162,6 +162,12 @@ WHERE THINGS ARE
 - Services: bank, hospital, police, hoodlums, refills and upgrades.
 - Chat: live chat, crew chat and direct messages.
 - Profile: tap your name at the top left.
+
+BUILT FOR IPHONE
+- Alerts: after a few jobs the app offers to turn on alerts (or Profile > Alerts). Local alerts say when stamina is full, a grow house fills up, hustlers get back, or you're out of jail or the hospital. Push alerts say when another player attacks you, hits your crew's turf, buys your product or sends you a direct message. Each kind has its own switch.
+- Haptics on fights, jobs, casino results and crate openings.
+- 18+ check: on iOS 26 the app asks for the person's age range on first launch (Declared Age Range) and stops anyone under 18. New players also confirm they're 18 or older at sign-up.
+- Native in-app purchase sheet, offline and resume handling, and the keyboard and safe areas handled natively.
 
 IN-APP PURCHASES
 Diamond packs are in the Store (tap the diamond count in the top bar). There are no subscriptions. Purchases go through Apple in-app purchase (via RevenueCat). Diamonds are spent in the game only. Please make test purchases on the demo account above: it is set up to receive sandbox purchases, and test purchases on other accounts are recorded but not credited, so free TestFlight purchases can't reach other players.
@@ -234,3 +240,22 @@ Contact: Zack@apheleia.me
 5. **Top lists.** Top Users ranks the top 20 by fights won, actions and market volume. The SQL above leaves those at zero, so the account sits at the bottom and only shows while the city has fewer than 20 players. Whatever the reviewer does in their week can still land them on that week's boards. There's no flag that hides an account from the lists: `is_bot` would, but it also makes the account a thug, which can't be reported, blocked or deleted. Don't use it.
 6. **Paste the email and password** into the review notes (section 9) and into App Store Connect's sign-in fields, with "Sign-in required" ticked.
 7. **After review**, the reviewer may have deleted the account (that's one of the things they check). Make a new one for the next submission the same way.
+
+## 11. In-app purchase products (1.0)
+
+Six **Consumable** products (App Store Connect → Thug Empire → Monetization → In-App Purchases → "+"). Reference name,
+product id, price, then a Localization (English U.S.) with the display name and description below. Review screenshot:
+the Store screen (tap the diamond count in the top bar), 1024 × 1024 or larger. Review notes for each: "Diamonds are
+spent in the game only. Buy on the demo account in the App Review notes."
+
+| Reference name | Product id | Price | Display name (30 max) | Description (45 max) |
+|---|---|---|---|---|
+| Diamonds 100 | `io.github.rangerzack.thugempire.diamonds.100` | $0.99 | 100 Diamonds | A handful of diamonds for refills and upgrades |
+| Diamonds 550 | `io.github.rangerzack.thugempire.diamonds.550` | $4.99 | 550 Diamonds | 550 diamonds for refills, upgrades and slots |
+| Diamonds 1,200 | `io.github.rangerzack.thugempire.diamonds.1200` | $9.99 | 1,200 Diamonds | 1,200 diamonds: more for your money |
+| Diamonds 2,600 | `io.github.rangerzack.thugempire.diamonds.2600` | $19.99 | 2,600 Diamonds | 2,600 diamonds for a serious operation |
+| Diamonds 7,000 | `io.github.rangerzack.thugempire.diamonds.7000` | $49.99 | 7,000 Diamonds | 7,000 diamonds for a crew boss |
+| Diamonds 15,000 | `io.github.rangerzack.thugempire.diamonds.15000` | $99.99 | 15,000 Diamonds | 15,000 diamonds: the kingpin pack |
+
+Prices are a suggestion (the usual bonus curve); change them freely, the game only reads the diamond counts. Don't
+create the Daily Drop subscription for 1.0.

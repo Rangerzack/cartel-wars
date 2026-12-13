@@ -25,6 +25,7 @@ try {
   await p.getByLabel('Street name').fill(N('Doc'))
   await p.getByLabel('Email').fill(`doc${RUN}-${Date.now()}@test.local`)
   await p.getByLabel('Password').fill('secret123')
+  await p.getByLabel("I'm 18 or older").check()
   await p.getByRole('button', { name: 'Enter the City' }).click()
   await p.locator('.topbar').waitFor()
   const me = (await one('select id from profiles where name = $1', [N('Doc')])).id
